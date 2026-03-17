@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>প্রো ম্যাক্স ফিউচারিস্টিক ঈদ কার্ড</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Galada&family=Noto+Serif+Bengali:wght@600;800&family=Cairo:wght@800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ফিউচারিস্টিক ব্যাকগ্রাউন্ড */
+        body { 
+            margin: 0; padding: 0; overflow-x: hidden;
+            background: linear-gradient(-45deg, #e0e7ff, #f3e8ff, #dbeafe, #fae8ff);
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            font-family: 'Anek Bangla', sans-serif;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* গ্লাসমরফিজম প্যানেল */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); border-radius: 16px;
+        }
+
+        /* 3D ওয়ার্কস্পেস */
+        .workspace {
+            position: relative; width: 100%; max-width: 380px; margin: 0 auto;
+            height: 460px; display: flex; justify-content: center; align-items: center;
+            perspective: 1200px; padding-bottom: 10px;
+        }
+
+        /* মূল কার্ডের বেসিক ডিজাইন */
+        .the-card {
+            position: absolute; background: #ffffff; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        /* =========================================
+           ৩টি শেপের রিয়েলিস্টিক ফোল্ড ও অ্যানিমেশন
+           ========================================= */
+
+        /* ১. রেগুলার (মাঝখানে ভাঁজ) */
+        .workspace[data-shape="regular"] .the-card { 
+            width: 300px; height: 400px; border-radius: 12px; 
+            animation: unfold-vertical 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .workspace[data-shape="regular"] .fold-crease-vertical { display: block; }
+        @keyframes unfold-vertical {
+            0% { transform: rotateY(45deg) scale(0.9); box-shadow: 30px 0 20px rgba(0,0,0,0.1) inset, 0 10px 20px rgba(0,0,0,0.1); }
+            100% { transform: rotateY(0deg) scale(1); box-shadow: 0 0 0 rgba(0,0,0,0) inset, 0 15px 35px rgba(0,0,0,0.15); }
+        }
+
+        /* ২. আর্চ শেপ (ওপরের দিকে ভাঁজ) */
+        .workspace[data-shape="arch"] .the-card { 
+            width: 300px; height: 420px; border-radius: 150px 150px 12px 12px; 
+            animation: unfold-horizontal 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .workspace[data-shape="arch"] .card-header { padding-top: 55px; } /* আর্চের জন্য লেখা নিচে নামানো */
+        .workspace[data-shape="arch"] .fold-crease-horizontal { display: block; }
+        @keyframes unfold-horizontal {
+            0% { transform: rotateX(-30deg) scale(0.9); box-shadow: 0 30px 20px rgba(0,0,0,0.1) inset, 0 10px 20px rgba(0,0,0,0.1); }
+            100% { transform: rotateX(0deg) scale(1); box-shadow: 0 0 0 rgba(0,0,0,0) inset, 0 15px 35px rgba(0,0,0,0.15); }
+        }
+
+        /* ৩. খাম (ল্যান্ডস্কেপ ফোল্ডিং) - NO OVERLAP */
+        .workspace[data-shape="envelope"] .envelope-ui { display: block; }
+        .workspace[data-shape="envelope"] .the-card { 
+            width: 340px; height: 230px; border-radius: 8px; box-shadow: none; 
+            bottom: 25px; /* খামের একদম ভেতরে */ z-index: 2;
+        }
+        
+        /* ল্যান্ডস্কেপ লেআউট ফিক্স (লেখা ও মেমে ছোট করা হয়েছে) */
+        .workspace[data-shape="envelope"] .card-header { padding-top: 15px; padding-bottom: 0; }
+        .workspace[data-shape="envelope"] .arabic-text { font-size: 36px; }
+        .workspace[data-shape="envelope"] .card-middle { min-height: 80px; align-items: flex-end; }
+        .workspace[data-shape="envelope"] #flork-character { height: 60px !important; }
+        .workspace[data-shape="envelope"] .sticker-item { transform: scale(0.7); }
+        .workspace[data-shape="envelope"] .card-footer { padding-bottom: 10px; }
+        .workspace[data-shape="envelope"] .dynamic-text { font-size: 12px !important; }
+
+        /* খামের লজিক */
+        .envelope-ui { display: none; position: absolute; inset: 0; pointer-events: none; width: 360px; margin: 0 auto; }
+        .env-back { position: absolute; inset: 0; top: 180px; bottom: 20px; background: #cbd5e1; border-radius: 12px; z-index: 1; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .env-front { 
+            position: absolute; bottom: 20px; left: 0; width: 100%; height: 140px; z-index: 4; 
+            background: linear-gradient(to top, #e2e8f0, #f8fafc); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
+            clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 25%, 0 0); box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .env-flap { 
+            position: absolute; bottom: 130px; left: 0; width: 100%; height: 140px; z-index: 5; pointer-events: auto;
+            background: linear-gradient(to bottom, #f1f5f9, #e2e8f0); border-top-left-radius: 12px; border-top-right-radius: 12px;
+            clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform 0.5s ease; cursor: pointer;
+            display: flex; justify-content: center; align-items: flex-end; padding-bottom: 15px;
+        }
+
+        /* খাম খোলার অ্যানিমেশন */
+        .workspace.is-open .env-flap { transform: rotateX(180deg); z-index: 1; }
+        .workspace.is-open .the-card { transform: translateY(-110px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); z-index: 3; }
+        .workspace.is-open #wax-seal { opacity: 0; transition: opacity 0.2s; }
+
+        /* কার্ডের ভেতরের ফোল্ডিং দাগ (Crease) */
+        .fold-crease-vertical { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(to right, rgba(0,0,0,0.05), rgba(255,255,255,0.4)); transform: translateX(-50%); display: none; z-index: 5; }
+        .fold-crease-horizontal { position: absolute; top: 35%; left: 0; right: 0; height: 2px; background: linear-gradient(to bottom, rgba(0,0,0,0.05), rgba(255,255,255,0.4)); display: none; z-index: 5; }
+
+        /* লেআউট */
+        .card-header { padding: 30px 15px 10px; text-align: center; position: relative; z-index: 10; transition: padding 0.3s; }
+        .card-middle { flex-grow: 1; display: flex; justify-content: center; align-items: flex-end; position: relative; z-index: 10; padding-bottom: 5px; }
+        .card-footer { padding: 10px 15px 25px; text-align: center; position: relative; z-index: 10; }
+
+        /* অ্যানিমেটেড স্টিকার */
+        @keyframes floatItem { 0%, 100% { transform: translateY(0) rotate(var(--rot)); } 50% { transform: translateY(-5px) rotate(var(--rot)); } }
+        .sticker-item { position: absolute; transition: all 0.3s ease; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.15)); animation: floatItem 3s ease-in-out infinite; }
+        #flork-character { --rot: 0deg; animation-duration: 4s; }
+        #item-chocolate { --rot: -15deg; animation-delay: 0.2s; } #item-money { --rot: 15deg; animation-delay: 0.6s; } #item-sheep { --rot: 0deg; animation-delay: 1.4s; }
+        .hidden-sticker { opacity: 0; transform: scale(0) !important; animation: none; pointer-events: none; }
+
+        /* প্রিমিয়াম থিমস */
+        .splash-ocean { background: radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.6) 0%, rgba(186, 230, 253, 0.3) 40%, rgba(255,255,255,0) 70%); }
+        .splash-ink { background: radial-gradient(circle at 20% 10%, rgba(30, 41, 59, 0.8) 0%, rgba(100, 116, 139, 0.4) 40%, rgba(255,255,255,0) 70%); }
+        .splash-violet { background: radial-gradient(circle at 20% 10%, rgba(147, 51, 234, 0.6) 0%, rgba(216, 180, 254, 0.3) 40%, rgba(255,255,255,0) 70%); }
+        .splash-cyber { background: radial-gradient(circle at 50% 0%, rgba(0, 255, 255, 0.4) 0%, rgba(255, 0, 255, 0.2) 50%, transparent 80%); }
+
+        /* টাইপোগ্রাফি */
+        .arabic-text { font-family: 'Cairo', sans-serif; font-weight: 800; color: #0f172a; line-height: 1; font-size: 44px; transition: font-size 0.3s; }
+        .english-sub { font-family: 'Cinzel', serif; font-weight: 700; color: #334155; letter-spacing: 0.25em; margin-top: 5px; font-size: 13px;}
+        .font-modern { font-family: 'Anek Bangla', sans-serif; } .font-classic { font-family: 'Noto Serif Bengali', serif; }
+        .font-handwritten { font-family: 'Galada', cursive; font-size: 1.3em; color: #1e3a8a !important; line-height: 1.3; }
+        .gold-foil-text { background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; color: transparent; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        .paper-texture { position: absolute; inset: 0; z-index: 1; opacity: 0.3; mix-blend-mode: multiply; pointer-events: none; background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>'); display: none; }
+
+        /* UI স্লাইডার */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #4f46e5; margin-top: -6px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; background: rgba(0,0,0,0.1); border-radius: 4px; }
+        .hint-text { position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: 12px; color: #6366f1; font-weight: bold; animation: pulse 2s infinite; cursor: pointer;}
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen pb-10 font-modern">
+
+    <div class="w-full max-w-[420px] px-4">
+        
+        <header class="text-center pt-8 pb-2">
+            <h1 class="text-3xl font-extrabold tracking-tight" style="background: linear-gradient(to right, #4f46e5, #ec4899); -webkit-background-clip: text; color: transparent;">ঈদ কার্ড মেকার</h1>
+            <p class="text-[12px] font-bold text-indigo-500 uppercase tracking-widest mt-1">Ultra Pro Max Edition</p>
+        </header>
+
+        <div id="card-workspace" class="workspace" data-shape="regular">
+            
+            <div class="envelope-ui">
+                <div class="env-back"></div>
+                <div class="env-front" onclick="toggleEnvelope()"></div>
+                <div class="env-flap" onclick="toggleEnvelope()">
+                    <div id="wax-seal" class="text-4xl filter drop-shadow-md">🏮</div>
+                </div>
+            </div>
+            
+            <div id="eidCard" class="the-card font-modern">
+                
+                <div id="theme-splash" class="absolute inset-0 splash-ocean z-0 transition-colors duration-500"></div>
+                <div id="paper-texture" class="paper-texture"></div>
+                
+                <div class="fold-crease-vertical"></div>
+                <div class="fold-crease-horizontal"></div>
+
+                <svg id="ornament-moon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" class="absolute top-6 left-6 z-10 hidden" style="animation: floatAmbient 4s infinite alternate;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg id="ornament-lantern" width="40" height="80" viewBox="0 0 50 90" fill="none" class="absolute top-0 right-6 z-10 block opacity-80" style="transform-origin: top; animation: floatAmbient 5s infinite alternate-reverse;"><line x1="15" y1="0" x2="15" y2="25" stroke="#1e293b" stroke-width="1.5"/><path d="M10 25 L20 25 L23 35 L7 35 Z" fill="none" stroke="#1e293b" stroke-width="1.5"/><rect x="8" y="35" width="14" height="15" fill="none" stroke="#1e293b" stroke-width="1.5"/><path d="M7 50 L23 50 L20 58 L10 58 Z" fill="none" stroke="#1e293b" stroke-width="1.5"/><line x1="35" y1="0" x2="35" y2="40" stroke="#1e293b" stroke-width="1.5"/><path d="M29 40 L41 40 L44 52 L26 52 Z" fill="none" stroke="#1e293b" stroke-width="1.5"/><rect x="28" y="52" width="14" height="18" fill="none" stroke="#1e293b" stroke-width="1.5"/><path d="M26 70 L44 70 L41 80 L29 80 Z" fill="none" stroke="#1e293b" stroke-width="1.5"/></svg>
+
+                <div class="card-header">
+                    <div class="arabic-text">عيد مبارك</div>
+                    <div class="english-sub">EID MUBARAK</div>
+                </div>
+
+                <div class="card-middle">
+                    <img id="flork-character" src='data:image/svg+xml;utf8,<svg viewBox="0 0 100 120" width="75" height="85" xmlns="http://www.w3.org/2000/svg"><path d="M 20 120 C 20 40, 45 25, 65 30 C 85 35, 90 60, 90 120 Z" fill="%23ffffff" stroke="%230f172a" stroke-width="3.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="3.5" fill="%230f172a"/><circle cx="70" cy="52" r="3.5" fill="%230f172a"/><path d="M 45 65 Q 60 72 75 63" stroke="%230f172a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M 23 80 L -5 65" stroke="%230f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M 87 85 L 115 70" stroke="%230f172a" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>' class="sticker-item" style="height: 85px;" alt="Flork">
+                    
+                    <div id="item-chocolate" class="sticker-item text-3xl left-4 top-0">🍫</div>
+                    <div id="item-money" class="sticker-item text-3xl right-2 top-4">💵</div>
+                    <div id="item-sheep" class="sticker-item text-3xl left-2 bottom-0">🐑</div>
+                </div>
+
+                <div class="card-footer">
+                    <div id="previewMessage" class="dynamic-text font-semibold text-slate-700 mb-2" style="font-size: 14px;">ক্যাশ নাই, তাই চকলেট আর ছাগলই দিলাম!</div>
+                    <div id="previewName" class="dynamic-text font-extrabold text-slate-900" style="font-size: 16px;">Mehrab</div>
+                </div>
+            </div>
+
+            <div id="open-hint" class="hint-text hidden" onclick="toggleEnvelope()">চিঠি খুলতে খামের ওপর ক্লিক করুন 👆</div>
+        </div>
+                <div class="glass-panel p-5 mb-6 space-y-5">
+            
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-2">১. কার্ডের শেপ ও অ্যানিমেশন</label>
+                <div class="flex gap-2">
+                    <button onclick="changeShape('regular', this)" class="shape-btn flex-1 py-2 rounded-xl text-xs font-bold transition shadow-sm" style="background: rgba(255,255,255,0.8); border: 1px solid #818cf8; color: #4f46e5;">রেগুলার</button>
+                    <button onclick="changeShape('arch', this)" class="shape-btn flex-1 py-2 rounded-xl text-xs font-bold transition shadow-sm" style="background: rgba(255,255,255,0.4); border: 1px solid transparent; color: #475569;">আর্চ শেপ</button>
+                    <button onclick="changeShape('envelope', this)" class="shape-btn flex-1 py-2 rounded-xl text-xs font-bold transition shadow-sm" style="background: rgba(255,255,255,0.4); border: 1px solid transparent; color: #475569;">খাম (ল্যান্ডস্কেপ)</button>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">২. ফন্ট স্টাইল</label>
+                    <select id="fontSelector" onchange="changeFont()" class="w-full py-2 px-2 rounded-xl text-[12px] font-bold outline-none shadow-sm" style="background: rgba(255,255,255,0.8); border: 1px solid white;">
+                        <option value="font-modern">মডার্ন ফন্ট</option>
+                        <option value="font-classic">ক্লাসিক ফন্ট</option>
+                        <option value="font-handwritten">✍️ হাতে লেখা চিঠি</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">৩. ফিউচারিস্টিক থিম</label>
+                    <div class="flex justify-between items-center gap-1 mt-1">
+                        <div onclick="changeTheme('splash-ocean', this)" class="template-btn w-7 h-7 rounded-full bg-sky-300 border-2 border-indigo-500 cursor-pointer shadow-md"></div>
+                        <div onclick="changeTheme('splash-ink', this)" class="template-btn w-7 h-7 rounded-full bg-slate-700 border-2 border-transparent cursor-pointer shadow-md"></div>
+                        <div onclick="changeTheme('splash-violet', this)" class="template-btn w-7 h-7 rounded-full bg-purple-400 border-2 border-transparent cursor-pointer shadow-md"></div>
+                        <div onclick="changeTheme('splash-cyber', this)" class="template-btn w-7 h-7 rounded-full bg-cyan-300 border-2 border-transparent cursor-pointer shadow-md"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-2">৪. স্পেশাল ইফেক্ট</label>
+                <div class="flex gap-2">
+                    <button onclick="toggleGoldFoil(this)" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition shadow-sm" style="background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.8); color: #b45309;">✨ গোল্ডেন টেক্সট</button>
+                    <button onclick="toggleEffect('paper-texture', this)" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition shadow-sm" style="background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.8); color: #475569;">📄 ম্যাট পেপার</button>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">বার্তা</label>
+                    <textarea id="messageInput" rows="2" class="w-full px-3 py-2 rounded-xl text-[12px] resize-none outline-none shadow-sm focus:ring-2 focus:ring-indigo-400" style="background: rgba(255,255,255,0.8); border: 1px solid white;">ক্যাশ নাই, তাই চকলেট আর ছাগলই দিলাম!</textarea>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">নাম</label>
+                    <input type="text" id="nameInput" class="w-full px-3 py-2 rounded-xl text-[12px] outline-none shadow-sm focus:ring-2 focus:ring-indigo-400" style="background: rgba(255,255,255,0.8); border: 1px solid white;" value="Mehrab">
+                </div>
+            </div>
+
+            <div class="flex gap-6">
+                <div class="flex-1">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">বার্তার সাইজ</label>
+                    <input type="range" id="msgSizeSlider" min="10" max="20" value="14">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">নামের সাইজ</label>
+                    <input type="range" id="nameSizeSlider" min="12" max="24" value="16">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-2">ফানি স্টিকার</label>
+                <div class="flex justify-between gap-2">
+                    <button onclick="toggleSticker('flork-character', this)" class="flex-1 py-1 rounded-lg text-lg shadow-sm transition" style="background: rgba(255,255,255,0.9); border: 1px solid #818cf8;">👻</button>
+                    <button onclick="toggleSticker('item-money', this)" class="flex-1 py-1 rounded-lg text-lg shadow-sm transition" style="background: rgba(255,255,255,0.9); border: 1px solid #818cf8;">💵</button>
+                    <button onclick="toggleSticker('item-chocolate', this)" class="flex-1 py-1 rounded-lg text-lg shadow-sm transition" style="background: rgba(255,255,255,0.9); border: 1px solid #818cf8;">🍫</button>
+                    <button onclick="toggleSticker('item-sheep', this)" class="flex-1 py-1 rounded-lg text-lg shadow-sm transition" style="background: rgba(255,255,255,0.9); border: 1px solid #818cf8;">🐑</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-3">
+            <button onclick="downloadAnimatedHTML()" class="w-full font-bold py-4 rounded-2xl shadow-xl text-[15px] text-white transition transform hover:scale-[1.02]" style="background: linear-gradient(135deg, #10b981, #059669);">
+                অ্যানিমেটেড ফাইল ডাউনলোড (HTML)
+            </button>
+            <button onclick="downloadImage()" id="imgDownloadBtn" class="w-full font-bold py-3 rounded-2xl shadow-sm text-[14px] text-slate-700 transition hover:bg-slate-50" style="background: rgba(255,255,255,0.9); border: 1px solid white;">
+                স্ট্যাটিক ছবি ডাউনলোড (PNG)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        document.getElementById('messageInput').addEventListener('input', (e) => { document.getElementById('previewMessage').innerText = e.target.value; });
+        document.getElementById('nameInput').addEventListener('input', (e) => { document.getElementById('previewName').innerText = e.target.value; });
+        document.getElementById('msgSizeSlider').addEventListener('input', (e) => { document.getElementById('previewMessage').style.fontSize = e.target.value + 'px'; });
+        document.getElementById('nameSizeSlider').addEventListener('input', (e) => { document.getElementById('previewName').style.fontSize = e.target.value + 'px'; });
+
+        // SHAPE CHANGER
+        function changeShape(shape, btn) {
+            const workspace = document.getElementById('card-workspace');
+            const hint = document.getElementById('open-hint');
+            const card = document.getElementById('eidCard');
+            
+            workspace.classList.remove('is-open'); 
+            
+            // Reset animations briefly to re-trigger them
+            card.style.animation = 'none';
+            void card.offsetWidth; // trigger reflow
+            
+            workspace.setAttribute('data-shape', shape);
+            
+            if (shape === 'envelope') {
+                hint.style.display = 'block';
+                card.style.animation = ''; // remove fold animation
+            } else {
+                hint.style.display = 'none';
+                card.style.animation = ''; // will use CSS animations from style
+            }
+
+            document.querySelectorAll('.shape-btn').forEach(el => {
+                el.style.background = 'rgba(255,255,255,0.4)'; el.style.border = '1px solid transparent'; el.style.color = '#475569';
+            });
+            btn.style.background = 'rgba(255,255,255,0.8)'; btn.style.border = '1px solid #818cf8'; btn.style.color = '#4f46e5';
+        }
+
+        // ENVELOPE TOGGLE
+        function toggleEnvelope() {
+            const workspace = document.getElementById('card-workspace');
+            if(workspace.getAttribute('data-shape') !== 'envelope') return;
+            
+            const hint = document.getElementById('open-hint');
+            
+            if(workspace.classList.contains('is-open')) {
+                workspace.classList.remove('is-open');
+                hint.innerText = "চিঠি খুলতে খামের ওপর ক্লিক করুন 👆";
+            } else {
+                workspace.classList.add('is-open');
+                hint.innerText = "চিঠি বন্ধ করতে ক্লিক করুন 👇";
+            }
+        }
+
+        // THEME CHANGER
+        function changeTheme(themeClass, btn) {
+            const splash = document.getElementById('theme-splash');
+            const moon = document.getElementById('ornament-moon');
+            const lantern = document.getElementById('ornament-lantern');
+            
+            splash.className = `absolute inset-0 z-0 transition-colors duration-500 ${themeClass}`;
+            if(themeClass === 'splash-ink' || themeClass === 'splash-violet' || themeClass === 'splash-cyber') {
+                moon.style.display = 'block'; lantern.style.display = 'none';
+            } else {
+                moon.style.display = 'none'; lantern.style.display = 'block';
+            }
+            document.querySelectorAll('.template-btn').forEach(el => { el.style.border = '2px solid transparent'; });
+            btn.style.border = '2px solid #4f46e5';
+        }
+
+        function changeFont() {
+            const fontClass = document.getElementById('fontSelector').value;
+            const card = document.getElementById('eidCard');
+            card.classList.remove('font-modern', 'font-classic', 'font-handwritten');
+            card.classList.add(fontClass);
+        }
+
+        // EFFECTS
+        function toggleGoldFoil(btn) {
+            const texts = document.querySelectorAll('.dynamic-text');
+            let isGold = texts[0].classList.contains('gold-foil-text');
+            texts.forEach(t => {
+                if(isGold) { t.classList.remove('gold-foil-text'); t.style.color = t.id === 'previewName' ? '#0f172a' : '#334155'; } 
+                else { t.classList.add('gold-foil-text'); }
+            });
+            if(isGold) { btn.style.background = 'rgba(255,255,255,0.5)'; btn.style.border = '1px solid rgba(255,255,255,0.8)'; } 
+            else { btn.style.background = 'rgba(255,255,255,0.9)'; btn.style.border = '1px solid #f59e0b'; }
+        }
+
+        function toggleEffect(id, btn) {
+            const el = document.getElementById(id);
+            if(el.style.display === 'block') {
+                el.style.display = 'none'; btn.style.background = 'rgba(255,255,255,0.5)'; btn.style.border = '1px solid rgba(255,255,255,0.8)';
+            } else {
+                el.style.display = 'block'; btn.style.background = 'rgba(255,255,255,0.9)'; btn.style.border = '1px solid #94a3b8';
+            }
+        }
+
+        function toggleSticker(id, btn) {
+            const item = document.getElementById(id);
+            if(item.classList.contains('hidden-sticker')){
+                item.classList.remove('hidden-sticker');
+                btn.style.background = 'rgba(255,255,255,0.9)'; btn.style.borderColor = '#818cf8'; btn.style.opacity = '1';
+            } else {
+                item.classList.add('hidden-sticker');
+                btn.style.background = 'rgba(255,255,255,0.4)'; btn.style.borderColor = 'transparent'; btn.style.opacity = '0.5';
+            }
+        }
+
+        // STATIC DOWNLOAD
+        function downloadImage() {
+            const btn = document.getElementById('imgDownloadBtn');
+            const card = document.getElementById('eidCard');
+            const workspace = document.getElementById('card-workspace');
+            
+            // Clean up view for screenshot
+            let wasOpen = workspace.classList.contains('is-open');
+            if(wasOpen) workspace.classList.remove('is-open');
+            card.style.animation = 'none'; card.style.transform = 'none';
+
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'প্রসেসিং...'; btn.disabled = true;
+            
+            setTimeout(() => {
+                html2canvas(card, { scale: 3, backgroundColor: '#ffffff', useCORS: true }).then(canvas => {
+                    const link = document.createElement('a'); link.download = `Eid-Card.png`;
+                    link.href = canvas.toDataURL('image/png'); link.click();
+                    btn.innerHTML = originalText; btn.disabled = false;
+                    
+                    // Restore styles
+                    card.style.animation = ''; card.style.transform = '';
+                    if(wasOpen) workspace.classList.add('is-open');
+                });
+            }, 300); 
+        }
+
+        // ANIMATED HTML DOWNLOAD
+        function downloadAnimatedHTML() {
+            const workspace = document.getElementById('card-workspace');
+            if(workspace.classList.contains('is-open')) toggleEnvelope();
+
+            setTimeout(() => {
+                const workspaceClone = workspace.cloneNode(true);
+                
+                // Show hint if it's envelope mode
+                if(workspaceClone.getAttribute('data-shape') === 'envelope') {
+                    workspaceClone.querySelector('#open-hint').style.display = 'block';
+                    workspaceClone.querySelector('#open-hint').innerText = "চিঠি খুলতে খামের ওপর ক্লিক করুন 👆";
+                }
+
+                const htmlContent = `<!DOCTYPE html><html lang="bn"><head>
+                    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>${document.getElementById('nameInput').value} এর ঈদ কার্ড</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Galada&family=Noto+Serif+Bengali:wght@600;800&family=Cairo:wght@800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+                    <style>
+                        body { margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; background: #0f172a; overflow: hidden; }
+                        h2 { color: white; margin-bottom: 30px; font-size: 1.3rem; font-family: 'Anek Bangla', sans-serif;}
+                        ${document.querySelector('style').innerHTML}
+                        .workspace { padding: 0; margin-bottom: 0; transform: scale(1.1); }
+                    </style>
+                </head><body>
+                    <h2>ঈদ মোবারক! একটি স্পেশাল মেসেজ 💌</h2>
+                    ${workspaceClone.outerHTML}
+                    <script>
+                        function toggleEnvelope() {
+                            const ws = document.getElementById('card-workspace');
+                            const hint = document.getElementById('open-hint');
+                            if(ws.getAttribute('data-shape') !== 'envelope') return;
+                            if(ws.classList.contains('is-open')) {
+                                ws.classList.remove('is-open'); hint.innerText = "চিঠি খুলতে খামের ওপর ক্লিক করুন 👆";
+                                document.getElementById('wax-seal').style.opacity = '1';
+                            } else {
+                                ws.classList.add('is-open'); hint.innerText = "চিঠি বন্ধ করতে ক্লিক করুন 👇";
+                                document.getElementById('wax-seal').style.opacity = '0';
+                            }
+                        }
+                    <\/script>
+                </body></html>`;
+
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `Eid_Card_${document.getElementById('nameInput').value}.html`;
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }, 600);
+        }
+    </script>
+</body>
+</html>
